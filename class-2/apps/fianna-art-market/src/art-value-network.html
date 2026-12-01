@@ -1,0 +1,116 @@
+<div id="art-value-network" dir="rtl">
+  <style>
+    #art-value-network{color:var(--foreground);display:grid;gap:calc(var(--font-size-base)*.75)}
+    #art-value-network .av-heading{display:flex;justify-content:space-between;align-items:baseline;gap:calc(var(--font-size-base)*1);flex-wrap:wrap;padding-inline-end:calc(var(--font-size-base)*6.5)}
+    #art-value-network .av-question{display:grid;gap:calc(var(--font-size-base)*.35)}
+    #art-value-network .av-question select{width:100%;min-width:0}
+    #art-value-network .av-map{position:relative;height:calc(var(--font-size-base)*34);isolation:isolate}
+    #art-value-network .av-links{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:-1}
+    #art-value-network .av-node{position:absolute;width:calc(var(--font-size-base)*9);min-height:calc(var(--font-size-base)*4.25);padding:calc(var(--font-size-base)*.6);display:grid;place-content:center;text-align:center;gap:calc(var(--font-size-base)*.2);transform:translate(-50%,-50%);background:var(--background);color:var(--foreground);border:1px solid var(--border);border-radius:calc(var(--font-size-base)*.3)}
+    #art-value-network .av-node[data-active=true]{background:color-mix(in oklab,var(--viz-series-1) 12%,var(--background));border-color:transparent}
+    #art-value-network .av-node[data-active=false]{color:var(--muted-foreground)}
+    #art-value-network .av-node strong{font-weight:500}
+    #art-value-network .av-role{color:var(--muted-foreground)}
+    #art-value-network .av-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(var(--font-size-base)*10.5);height:calc(var(--font-size-base)*10.5);border-radius:50%;display:grid;align-content:center;text-align:center;gap:calc(var(--font-size-base)*.3);background:color-mix(in oklab,var(--viz-series-1) 9%,var(--background));border:1px solid var(--border)}
+    #art-value-network .av-center strong{font-weight:500}
+    #art-value-network .av-footer{display:flex;justify-content:space-between;gap:calc(var(--font-size-base)*1);flex-wrap:wrap}
+    #art-value-network .av-description{min-height:calc(var(--font-size-base)*2.5)}
+    #art-value-network [data-actor=artist]{left:50%;top:8%}
+    #art-value-network [data-actor=gallery]{left:81%;top:21%}
+    #art-value-network [data-actor=auction]{left:88%;top:50%}
+    #art-value-network [data-actor=collectors]{left:81%;top:79%}
+    #art-value-network [data-actor=public]{left:50%;top:92%}
+    #art-value-network [data-actor=digital]{left:19%;top:79%}
+    #art-value-network [data-actor=media]{left:12%;top:50%}
+    #art-value-network [data-actor=institutions]{left:19%;top:21%}
+    @media(max-width:560px){
+      #art-value-network .av-heading{padding-inline-end:0}
+      #art-value-network .av-map{height:calc(var(--font-size-base)*39)}
+      #art-value-network .av-node{width:min(calc(var(--font-size-base)*6.9),31%);padding:calc(var(--font-size-base)*.35);min-height:calc(var(--font-size-base)*4.5)}
+      #art-value-network .av-center{width:calc(var(--font-size-base)*5);height:calc(var(--font-size-base)*5)}
+      #art-value-network .av-center>span{display:none}
+      #art-value-network [data-actor=artist]{left:50%;top:6%}
+      #art-value-network [data-actor=gallery]{left:78%;top:24%}
+      #art-value-network [data-actor=auction]{left:82%;top:52%}
+      #art-value-network [data-actor=collectors]{left:78%;top:80%}
+      #art-value-network [data-actor=public]{left:50%;top:96%}
+      #art-value-network [data-actor=digital]{left:22%;top:80%}
+      #art-value-network [data-actor=media]{left:18%;top:52%}
+      #art-value-network [data-actor=institutions]{left:22%;top:24%}
+    }
+  </style>
+  <div class="av-heading"><h2>מאחורי המחיר של יצירת אמנות</h2><span class="text-small text-muted">מפת שחקנים והשפעות</span></div>
+  <div class="av-question"><label class="form-label" for="av-question">השאלה במוקד</label><select class="form-select" id="av-question">
+    <option value="0">1. מי קובע את המחיר?</option>
+    <option value="1">2. מי מחליט מה יקבל חשיפה?</option>
+    <option value="2">3. מי מממן את הפרסום?</option>
+    <option value="3">4. מחיר מייצר פרסום, או להפך?</option>
+    <option value="4">5. מי מעניק הכרה לאמן?</option>
+    <option value="5">6. האם אפשר להצליח בלי גלריה?</option>
+    <option value="6">7. היצירה, השם או הסיפור?</option>
+    <option value="7">8. האם מקום המכירה משנה?</option>
+    <option value="8">9. מה תפקיד האלגוריתמים?</option>
+    <option value="9">10. מי נהנה מעליית המחיר?</option>
+    <option value="10">11. מי נשאר מחוץ למערכת?</option>
+    <option value="11">12. מי מעצב את הטעם שלנו?</option>
+  </select></div>
+  <div class="av-map" role="group" aria-label="שמונה קבוצות שחקנים סביב מחיר, חשיפה והכרה">
+    <svg class="av-links" aria-hidden="true"><defs><marker id="av-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="var(--viz-series-1)"></path></marker></defs><g class="av-paths"></g></svg>
+    <div class="av-node" data-actor="artist"><strong>האמן / האמנית</strong><span class="text-small av-role">יצירה וסיפור</span></div>
+    <div class="av-node" data-actor="gallery"><strong>גלריות וירידים</strong><span class="text-small av-role">ייצוג וקידום</span></div>
+    <div class="av-node" data-actor="auction"><strong>בתי מכירות</strong><span class="text-small av-role">הערכות ומכרזים</span></div>
+    <div class="av-node" data-actor="collectors"><strong>אספנים וקונים</strong><span class="text-small av-role">ביקוש ובעלות</span></div>
+    <div class="av-node" data-actor="public"><strong>הקהל</strong><span class="text-small av-role">בחירה ופרשנות</span></div>
+    <div class="av-node" data-actor="digital"><strong>פלטפורמות</strong><span class="text-small av-role">המלצות ודירוג</span></div>
+    <div class="av-node" data-actor="media"><strong>תקשורת וביקורת</strong><span class="text-small av-role">סיקור ותשומת לב</span></div>
+    <div class="av-node" data-actor="institutions"><strong>מוזיאונים ואוצרים</strong><span class="text-small av-role">בחירה והכרה</span></div>
+    <div class="av-center"><span class="text-small text-muted">היצירה בתוך המערכת</span><strong id="av-focus">מחיר המכירה</strong><span id="av-process" class="text-small"></span></div>
+  </div>
+  <div class="av-description" id="av-description" aria-live="polite"></div>
+  <div class="av-footer text-small text-muted"><span>חץ = מסלול השפעה אפשרי · ללא דירוג עוצמה</span><span>המודל מבוסס על המקורות בתשובות</span></div>
+  <script>
+    (()=>{
+      const root=document.getElementById('art-value-network');
+      const selector=root.querySelector('#av-question'),svg=root.querySelector('.av-links'),group=root.querySelector('.av-paths'),map=root.querySelector('.av-map'),center=root.querySelector('.av-center');
+      const questions=[
+        {focus:'מחיר המכירה',process:'תמחור · ביקוש · מכרז',active:['artist','gallery','auction','collectors'],detail:'גלריה מציעה מחיר במכירה ראשונה; במכרז, הצעות הקונים קובעות את מחיר הפטיש.'},
+        {focus:'חשיפה',process:'בחירה · סיקור · הפצה',active:['gallery','media','digital','institutions'],detail:'גלריות, אוצרים, עורכים ופלטפורמות בוחרים אילו יצירות יגיעו לקהל.'},
+        {focus:'מימון החשיפה',process:'תקציב · קידום · קהל',active:['artist','gallery','institutions','collectors'],detail:'מימון וקידום עשויים לשרת מכירות, מוניטין או פעילות תרבותית.'},
+        {focus:'לולאת תשומת לב',process:'חשיפה ↔ ביקוש ↔ מחיר',active:['gallery','media','auction','collectors'],detail:'חשיפה ומחיר עשויים לחזק זה את זה; הלולאה היא מודל הסברי ולא תוצאה שנמדדה בארכיון.'},
+        {focus:'הכרה',process:'תערוכות · ביקורת · אוספים',active:['institutions','gallery','media','collectors'],detail:'הכרה נבנית דרך מוסדות, ביקורת, גלריות ואוספים; הכרה מקצועית ופופולריות אינן זהות.'},
+        {focus:'קשר ישיר',process:'אמן ↔ קונים וקהל',active:['artist','public','digital','collectors'],detail:'מכירה ישירה יכולה לעקוף גלריה; בניית קהל ושיווק עדיין דורשות עבודה.'},
+        {focus:'ערך נתפס',process:'ייחוס · הקשר · מוניטין',active:['artist','institutions','gallery','collectors'],detail:'היצירה, הייחוס לאמן, מצבה והיסטוריית הבעלות פועלים יחד.'},
+        {focus:'הקשר המכירה',process:'מקום · קהל · תזמון',active:['gallery','auction','collectors'],detail:'קהלים ותנאי מכירה שונים עשויים להניב מחירים שונים; אין כאן אומדן לפער בין ערים.'},
+        {focus:'נראות דיגיטלית',process:'התנהגות ↔ המלצות',active:['digital','public','artist','media'],detail:'מערכות המלצה מסדרות חשיפה לפי עניין צפוי ומשוב משתמשים.'},
+        {focus:'חלוקת ההכנסה',process:'בעלות · עמלות · זכויות',active:['collectors','gallery','auction','artist'],detail:'במכירה חוזרת התשלום מגיע לבעלים ולמתווכים; תמלוגים לאמן תלויים בזכאות ובדין המקומי.'},
+        {focus:'גישה למערכת',process:'קשרים · משאבים · מוסדות',active:['artist','gallery','institutions','digital'],detail:'מיקום ברשת המקצועית וגישה למוסדות משפיעים על הזדמנויות; מי שאינו חשוף אינו בהכרח פחות טוב.'},
+        {focus:'טעם והעדפה',process:'חשיפה · הקשר · בחירה',active:['public','media','digital','institutions'],detail:'בחירה אישית מתקיימת בתוך היצע שהמוסדות והפלטפורמות עוזרים לעצב.'}
+      ];
+      const nodes=[...root.querySelectorAll('.av-node')];
+      let selected=0;
+      function restore(state){const content=state?.modelContent,saved=content?.kind==='art-market-exhibition-v3'?content.network:content;if(saved?.kind==='art-value-network-v1'&&Number.isInteger(saved.question)&&questions[saved.question])selected=saved.question;}
+      restore(window.openai?.widgetState);
+      function draw(){
+        const bounds=map.getBoundingClientRect(),target=center.getBoundingClientRect();if(!bounds.width)return;
+        svg.setAttribute('viewBox',`0 0 ${bounds.width} ${bounds.height}`);group.replaceChildren();
+        const tx=target.left-bounds.left+target.width/2,ty=target.top-bounds.top+target.height/2;
+        nodes.forEach((node,i)=>{
+          const active=questions[selected].active.includes(node.dataset.actor);node.dataset.active=String(active);
+          if(!active)return;
+          const b=node.getBoundingClientRect(),nx=b.left-bounds.left+b.width/2,ny=b.top-bounds.top+b.height/2;
+          const dx=tx-nx,dy=ty-ny,d=Math.hypot(dx,dy),ux=dx/d,uy=dy/d;
+          const edge=Math.min(Math.abs(ux)>.001?b.width/2/Math.abs(ux):Infinity,Math.abs(uy)>.001?b.height/2/Math.abs(uy):Infinity);
+          const start={x:nx+ux*(edge+2),y:ny+uy*(edge+2)},end={x:tx-ux*(target.width/2+3),y:ty-uy*(target.height/2+3)};
+          const bend=(i%2?1:-1)*Math.min(24,d*.12),mx=(start.x+end.x)/2-uy*bend,my=(start.y+end.y)/2+ux*bend;
+          const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+          path.setAttribute('d',`M ${start.x} ${start.y} Q ${mx} ${my} ${end.x} ${end.y}`);path.setAttribute('fill','none');path.setAttribute('stroke','var(--viz-series-1)');path.setAttribute('stroke-width','1.5');path.setAttribute('marker-end','url(#av-arrow)');group.append(path);
+        });
+      }
+      function render(){const q=questions[selected];selector.value=String(selected);root.querySelector('#av-focus').textContent=q.focus;root.querySelector('#av-process').textContent=q.process;root.querySelector('#av-description').textContent=q.detail;draw();}
+      selector.addEventListener('change',()=>{selected=Number(selector.value);render();const current=window.openai?.widgetState?.modelContent;window.openai?.setWidgetState?.({modelContent:{kind:'art-market-exhibition-v3',view:'system',gallery:current?.kind==='art-market-exhibition-v3'?current.gallery??null:null,network:{kind:'art-value-network-v1',question:selected,focus:questions[selected].focus}},privateContent:null})?.catch(()=>{});});
+      const observer=new ResizeObserver(draw);observer.observe(map);
+      window.addEventListener('openai:set_globals',event=>{restore(event.detail?.globals?.widgetState);render();});
+      render();
+    })();
+  </script>
+</div>

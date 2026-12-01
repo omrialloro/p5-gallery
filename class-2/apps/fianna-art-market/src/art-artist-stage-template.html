@@ -1,0 +1,99 @@
+<div id="art-price-gallery" dir="rtl">
+  <style>
+    #art-price-gallery{display:grid;gap:calc(var(--font-size-base)*.8);color:var(--foreground)}
+    #art-price-gallery select{min-width:0;width:100%}
+    #art-price-gallery .ag-heading{display:flex;align-items:baseline;justify-content:space-between;gap:calc(var(--font-size-base)*1);flex-wrap:wrap;padding-inline-end:calc(var(--font-size-base)*6)}
+    #art-price-gallery .ag-artist-navigation{display:grid;grid-template-columns:auto minmax(150px,1fr) auto auto;align-items:center;gap:calc(var(--font-size-base)*.65)}
+    #art-price-gallery .ag-stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.43fr);gap:calc(var(--font-size-base)*1.5);align-items:start}
+    #art-price-gallery .ag-visual-pane{display:grid;gap:calc(var(--font-size-base)*.65);min-width:0}
+    #art-price-gallery .ag-visual-toolbar{display:grid;grid-template-columns:minmax(170px,1fr) auto;gap:calc(var(--font-size-base)*.65);align-items:end}
+    #art-price-gallery .ag-view-field{display:grid;gap:calc(var(--font-size-base)*.25);min-width:0}
+    #art-price-gallery .ag-painting,#art-price-gallery .ag-plot{position:relative;width:100%;height:calc(var(--font-size-base)*30)}
+    #art-price-gallery .ag-painting canvas,#art-price-gallery .ag-chart{display:block;width:100%;height:100%}
+    #art-price-gallery .ag-painting[hidden],#art-price-gallery .ag-plot[hidden],#art-price-gallery #ag-motion-controls[hidden]{display:none}
+    #art-price-gallery .ag-plot{direction:ltr}
+    #art-price-gallery .ag-chart{overflow:visible}
+    #art-price-gallery .ag-chart text,#art-price-gallery .ag-portrait text{font-family:inherit;font-weight:400;fill:var(--muted-foreground)}
+    #art-price-gallery .ag-chart .ag-axis-label{fill:var(--foreground)}
+    #art-price-gallery .ag-chart .ag-record{cursor:inherit}
+    #art-price-gallery .ag-period-legend{display:flex;gap:calc(var(--font-size-base)*.4) calc(var(--font-size-base)*.8);flex-wrap:wrap;align-items:center}
+    #art-price-gallery .ag-period-legend>span{white-space:nowrap}
+    #art-price-gallery .ag-swatch{display:inline-block;width:calc(var(--font-size-base)*.55);height:calc(var(--font-size-base)*.7);border:2px solid var(--viz-series-1);vertical-align:middle;margin-inline-end:calc(var(--font-size-base)*.3)}
+    #art-price-gallery .ag-legend{display:grid;gap:calc(var(--font-size-base)*.2)}
+    #art-price-gallery .ag-inspector{display:grid;gap:calc(var(--font-size-base)*.75);min-width:0}
+    #art-price-gallery .ag-artist-summary{display:grid;gap:calc(var(--font-size-base)*.5)}
+    #art-price-gallery .ag-readouts{display:grid;gap:calc(var(--font-size-base)*.4)}
+    #art-price-gallery .ag-readouts>div{display:flex;align-items:baseline;justify-content:space-between;gap:calc(var(--font-size-base)*.8)}
+    #art-price-gallery .ag-readouts strong{font-weight:500;font-variant-numeric:tabular-nums}
+    #art-price-gallery .ag-picker,#art-price-gallery .ag-overlap{display:grid;gap:calc(var(--font-size-base)*.3);min-width:0}
+    #art-price-gallery .ag-overlap[hidden]{display:none}
+    #art-price-gallery .ag-work-detail{display:grid;gap:calc(var(--font-size-base)*.5);min-width:0}
+    #art-price-gallery .ag-work-detail h3,#art-price-gallery .ag-work-detail p{overflow-wrap:anywhere;text-align:start}
+    #art-price-gallery .ag-values{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--font-size-base)*.9) calc(var(--font-size-base)*.65);margin:0}
+    #art-price-gallery .ag-values>div{display:grid;gap:calc(var(--font-size-base)*.2)}
+    #art-price-gallery .ag-values dd{margin:0;font-variant-numeric:tabular-nums}
+    #art-price-gallery .ag-values dt{color:var(--muted-foreground)}
+    #art-price-gallery .ag-actions{display:flex;justify-content:space-between;gap:calc(var(--font-size-base)*.5);flex-wrap:wrap}
+    #art-price-gallery .ag-sources{display:grid;gap:calc(var(--font-size-base)*.6)}
+    #art-price-gallery details>summary{min-height:calc(var(--font-size-base)*2.75);display:list-item}
+    #art-price-gallery .ag-audit{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--font-size-base)*.7);margin:calc(var(--font-size-base)*.5) 0}
+    #art-price-gallery .ag-audit>div{display:grid;gap:calc(var(--font-size-base)*.2)}
+    #art-price-gallery .ag-audit dd{margin:0;font-variant-numeric:tabular-nums}
+    #art-price-gallery .ag-source-list{margin:0;padding-inline-start:calc(var(--font-size-base)*1.2);overflow-wrap:anywhere}
+    #art-price-gallery .ag-links{display:flex;gap:calc(var(--font-size-base)*1);flex-wrap:wrap}
+    #art-price-gallery .ag-portrait{display:block;width:calc(var(--font-size-base)*17);max-width:100%;height:calc(var(--font-size-base)*12)}
+    #art-price-gallery .ag-frame-image{fill:color-mix(in oklab,var(--viz-series-1) 9%,var(--background));stroke:var(--border);stroke-width:1}
+    @media(max-width:760px){
+      #art-price-gallery .ag-stage{grid-template-columns:1fr}
+      #art-price-gallery .ag-heading{padding-inline-end:0}
+      #art-price-gallery .ag-inspector{grid-template-columns:1fr 1fr;gap:calc(var(--font-size-base)*1.2)}
+      #art-price-gallery .ag-inspector>hr{display:none}
+      #art-price-gallery .ag-artist-summary{align-content:start}
+      #art-price-gallery .ag-artist-navigation{grid-template-columns:auto minmax(120px,1fr) auto}
+      #art-price-gallery #ag-artist-index{grid-column:1/-1;text-align:center}
+    }
+    @media(max-width:500px){
+      #art-price-gallery .ag-artist-navigation{grid-template-columns:1fr 1fr}
+      #art-price-gallery .ag-artist-navigation .ag-artist-choice{grid-column:1/-1;grid-row:1}
+      #art-price-gallery #ag-artist-index{grid-column:1/-1}
+      #art-price-gallery .ag-visual-toolbar{grid-template-columns:1fr}
+      #art-price-gallery .ag-painting,#art-price-gallery .ag-plot{height:calc(var(--font-size-base)*25)}
+      #art-price-gallery .ag-inspector{grid-template-columns:1fr}
+      #art-price-gallery .ag-inspector>hr{display:block}
+      #art-price-gallery .ag-audit{grid-template-columns:1fr}
+    }
+  </style>
+  <div class="ag-heading"><h2 id="ag-artist-title"></h2><span class="text-small text-muted" id="ag-archive"></span></div>
+  <div class="ag-artist-navigation">
+    <button class="btn" id="ag-artist-prev" type="button">האמן הקודם</button>
+    <div class="ag-artist-choice"><label class="sr-only" for="ag-artist">בחירת אמן</label><select id="ag-artist" class="form-select"></select></div>
+    <button class="btn" id="ag-artist-next" type="button">האמן הבא</button>
+    <output class="text-small text-muted tabular-nums" id="ag-artist-index" dir="ltr" aria-label="מיקום האמן בגלריה"></output>
+  </div>
+  <div class="ag-stage">
+    <section class="ag-visual-pane" aria-label="ציור גדול של האמן הנבחר">
+      <div class="ag-visual-toolbar"><div class="ag-view-field"><label class="form-label" for="ag-view">התצוגה</label><select class="form-select" id="ag-view"><option value="painting">ציור חי בהשראת האמן</option><option value="prices">מחיר קנייה מול מחיר מכירה</option><option value="multiple">מחיר מכירה מול מכפיל מדווח</option><option value="time">משך החזקה מול מכפיל מדווח</option></select></div><div id="ag-motion-controls"><button class="btn btn-primary" id="ag-motion" type="button" aria-pressed="true">השהיית התנועה</button></div></div>
+      <div class="ag-painting" id="ag-painting"><canvas id="ag-living-art" class="cursor-interaction" role="img" aria-label="קומפוזיציה דינמית אחת של האמן הנבחר"></canvas></div>
+      <div class="ag-plot" id="ag-plot" hidden><svg class="ag-chart" id="ag-chart" role="img" aria-label="נתוני היצירות של האמן הנבחר"></svg></div>
+      <div class="ag-period-legend text-small text-muted" id="ag-period-legend" aria-label="צבע הסימן לפי תקופת החזקה"></div>
+      <div class="ag-legend text-small text-muted"><span id="ag-mark-key">סימן מצויר = רשומה · מסגרת בהירה = הבחירה</span><span id="ag-scale-note"></span></div>
+    </section>
+    <aside class="ag-inspector" aria-label="הנתונים הרלוונטיים לציור">
+      <section class="ag-artist-summary" aria-labelledby="ag-artist-data-title"><h3 id="ag-artist-data-title">נתוני האמן</h3><div class="ag-readouts" aria-live="polite"><div><span>רשומות של האמן</span><strong class="viz-stat-value" id="ag-count" dir="ltr"></strong></div><div><span>חציון מחיר מכירה</span><strong class="viz-stat-value" id="ag-median-sale" dir="ltr"></strong></div><div><span>חציון מכפיל מדווח</span><strong class="viz-stat-value" id="ag-median-multiple" dir="ltr"></strong></div></div></section>
+      <hr>
+      <section class="ag-work-detail" aria-labelledby="ag-work-title">
+        <div class="ag-overlap" id="ag-overlap" hidden><label class="form-label" id="ag-nearby-label" for="ag-nearby"></label><select class="form-select" id="ag-nearby"></select></div>
+        <div class="ag-picker"><label class="form-label" for="ag-work">יצירה נבחרת</label><select class="form-select" id="ag-work"></select></div>
+        <h3 id="ag-work-title" dir="auto"></h3><p id="ag-description" dir="auto"></p>
+        <dl class="ag-values"><div><dt>מחיר קנייה</dt><dd class="viz-stat-value" id="ag-buy" dir="ltr"></dd></div><div><dt>מחיר מכירה</dt><dd class="viz-stat-value" id="ag-sell" dir="ltr"></dd></div><div><dt>מכפיל מדווח</dt><dd class="viz-stat-value" id="ag-multiple" dir="ltr"></dd></div><div><dt>תקופת החזקה</dt><dd class="viz-stat-value" id="ag-period"></dd></div></dl>
+        <p class="text-small text-muted" id="ag-record-id"></p>
+        <div class="ag-actions"><button class="btn" id="ag-prev" type="button">היצירה הקודמת</button><button class="btn" id="ag-next" type="button">היצירה הבאה</button></div>
+      </section>
+    </aside>
+  </div>
+  <details class="ag-sources"><summary>פרטי המקור, תרשים מחירים ואיכות הנתונים</summary><p id="ag-work-artist" dir="auto"></p><svg class="ag-portrait" id="ag-portrait" role="img" aria-label="השוואת מחיר הקנייה והמכירה"></svg><dl class="ag-audit" id="ag-audit"></dl><div class="ag-links"><a id="ag-source-url" target="_blank" rel="noopener noreferrer">עמוד היצירה במקור</a><a id="ag-image-url" target="_blank" rel="noopener noreferrer">כתובת התמונה שבמקור</a></div><ul class="ag-source-list text-small" id="ag-source-files"></ul><p class="text-small text-muted">הציור החי מפרש את שני המחירים המדווחים לרשומה. הגודל עובר בין קנייה למכירה בסולם לוגריתמי, יחסית לרשומות של אותו אמן. מכפיל מעל 1 מניע עם כיוון השעון; מתחת ל־1 מניע נגדו. הצבע מסמן את קבוצת תקופת ההחזקה.</p><hr><dl class="ag-audit" id="ag-cleaning"></dl><p class="text-small text-muted">המחירים במקור מעוגלים. מכפיל מדווח נשמר בנפרד מיחס מחירים מחושב. אין במאגר מדדי פרסום, חשיפה, גלריה או מקום מכירה.</p></details>
+  <!-- ART_DATA -->
+  <script>
+    /* ART_SCRIPT */
+  </script>
+</div>

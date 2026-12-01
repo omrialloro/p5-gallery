@@ -1,0 +1,28 @@
+<div id="art-market-exhibition" dir="rtl">
+  <style>
+    #art-market-exhibition{display:grid;gap:calc(var(--font-size-base)*1)}
+    #art-market-exhibition .ae-references{display:flex;gap:calc(var(--font-size-base)*1);flex-wrap:wrap;margin-top:calc(var(--font-size-base)*1)}
+  </style>
+  <div class="nav nav-pills" role="tablist" aria-label="תצוגת התערוכה">
+    <button class="nav-link active" id="ae-data-tab" type="button" role="tab" aria-controls="ae-data-panel" aria-selected="true">נתוני היצירות</button>
+    <button class="nav-link" id="ae-system-tab" type="button" role="tab" aria-controls="ae-system-panel" aria-selected="false">מי משפיע על הערך?</button>
+  </div>
+  <div id="ae-data-panel" role="tabpanel" aria-labelledby="ae-data-tab">
+    <!-- DATA_GALLERY -->
+  </div>
+  <div id="ae-system-panel" role="tabpanel" aria-labelledby="ae-system-tab" hidden>
+    <!-- SYSTEM_NETWORK -->
+    <div class="ae-references text-small"><a href="https://www.artbasel.com/stories/back-to-basics-art-market-101" target="_blank" rel="noopener noreferrer">מבנה שוק האמנות</a><a href="https://help.sothebys.com/en/support/solutions/articles/44002297435-how-are-estimates-determined-" target="_blank" rel="noopener noreferrer">הערכת מחיר</a><a href="https://barabasi.com/media/pub_imports/files/972.pdf" target="_blank" rel="noopener noreferrer">מוסדות ומוניטין</a><a href="https://about.fb.com/news/2023/06/how-ai-ranks-content-on-facebook-and-instagram/" target="_blank" rel="noopener noreferrer">אלגוריתמים וחשיפה</a></div>
+  </div>
+  <script>
+    (()=>{
+      const root=document.getElementById('art-market-exhibition');
+      const state=window.openai?.widgetState?.modelContent;
+      function apply(view){for(const key of ['data','system']){const active=key===view,tab=root.querySelector('#ae-'+key+'-tab');tab.setAttribute('aria-selected',String(active));tab.classList.toggle('active',active);root.querySelector('#ae-'+key+'-panel').hidden=!active;}}
+      if(state?.kind==='art-market-exhibition-v3'&&['data','system'].includes(state.view))apply(state.view);
+      // Native tabs own their behavior; this listener only remembers the chosen view.
+      root.querySelector('[role=tablist]').addEventListener('click',event=>{const tab=event.target.closest('[role=tab]');if(!tab)return;const current=window.openai?.widgetState?.modelContent;const snapshot=current?.kind==='art-market-exhibition-v3'?current:{kind:'art-market-exhibition-v3',gallery:null,network:null};window.openai?.setWidgetState?.({modelContent:{...snapshot,view:tab.id==='ae-data-tab'?'data':'system'},privateContent:null})?.catch(()=>{});});
+      window.addEventListener('openai:set_globals',event=>{const value=event.detail?.globals?.widgetState?.modelContent;if(value?.kind==='art-market-exhibition-v3'&&['data','system'].includes(value.view))apply(value.view);});
+    })();
+  </script>
+</div>
