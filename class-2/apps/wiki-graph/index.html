@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wiki Graph</title>
+<script src="https://unpkg.com/vis-network@9.1.9/standalone/umd/vis-network.min.js"></script>
+<style>
+  :root {
+    --bg: #f6f6f4; --panel: #ffffff; --text: #202122; --muted: #6b6f76;
+    --border: #e1e1dd; --accent: #3366cc; --start: #2e9e5b; --current: #d9822b;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font: 15px/1.5 -apple-system, system-ui, sans-serif; background: var(--bg); color: var(--text); display: flex; flex-direction: column; }
+
+  header { display: flex; gap: 8px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--border); background: var(--panel); flex-wrap: wrap; }
+  header h1 { font-size: 16px; margin: 0 12px 0 0; }
+  button { font: inherit; font-size: 13px; padding: 6px 12px; border: 1px solid var(--border); background: var(--panel); border-radius: 6px; cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  button:disabled { opacity: .4; cursor: default; }
+  .seg { display: inline-flex; }
+  .seg button { border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 6px 0 0 6px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 6px 6px 0; }
+  .seg button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .stats { margin-left: auto; color: var(--muted); font-size: 13px; }
+
+  main { flex: 1; display: flex; min-height: 0; }
+  #articlePane { flex: 1; overflow-y: auto; background: var(--panel); min-width: 0; container-type: inline-size; }
+  #graphPane { flex: 1; display: flex; flex-direction: column; border-left: 1px solid var(--border); min-width: 0; min-height: 0; overflow: hidden; }
+  #graph { flex: 1 1 0; min-height: 0; overflow: hidden; position: relative; }
+  .legend { display: flex; gap: 16px; padding: 8px 16px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); background: var(--panel); flex-wrap: wrap; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+  main.article #graphPane, main.graph #articlePane { display: none; }
+
+  #path { padding: 8px 16px; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--border); background: var(--panel); white-space: nowrap; overflow-x: auto; }
+  #path span { cursor: pointer; }
+  #path span:hover { color: var(--accent); }
+  #path b { color: var(--text); }
+
+  /* Article content */
+  #article { max-width: 860px; margin: 0 auto; padding: 24px 32px 64px; font-family: Georgia, serif; }
+  #article h1.title { font-size: 30px; font-weight: normal; border-bottom: 1px solid var(--border); margin: 0 0 16px; padding-bottom: 6px; }
+  #article h2 { font-weight: normal; border-bottom: 1px solid var(--border); margin-top: 1.6em; }
+  #article a { color: var(--accent); text-decoration: none; }
+  #article a:hover { text-decoration: underline; }
+  #article a.new { color: #ba0000; }
+  #article img { max-width: 100%; height: auto; }
+  #article .infobox { float: right; clear: right; width: 300px; margin: 0 0 16px 20px; border: 1px solid var(--border); background: #f8f9fa; font: 12px/1.4 system-ui, sans-serif; border-collapse: collapse; }
+  #article .infobox th, #article .infobox td { padding: 3px 6px; vertical-align: top; text-align: left; }
+  #article .thumb, #article figure[typeof~="mw:File/Thumb"], #article .tright { float: right; clear: right; margin: 4px 0 12px 16px; max-width: 260px; font-size: 12px; }
+  #article figcaption { font-size: 12px; color: var(--muted); }
+  #article table.wikitable { border-collapse: collapse; font-size: 13px; margin: 1em 0; }
+  #article table.wikitable th, #article table.wikitable td { border: 1px solid var(--border); padding: 4px 8px; }
+  #article .navbox, #article .mw-editsection, #article .metadata, #article .ambox, #article .hatnote + .hatnote,
+  #article .noprint, #article .mw-empty-elt, #article .sistersitebox, #article .portalbox { display: none; }
+  #article .hatnote { font-style: italic; color: var(--muted); padding-left: 1.5em; }
+  #article .reflist, #article ol.references { font-size: 12px; }
+  #article sup.reference { font-size: 10px; }
+  #article .mw-references-wrap { max-height: 300px; overflow-y: auto; }
+  .status { padding: 48px; text-align: center; color: var(--muted); font-family: system-ui; }
+
+  @media (max-width: 760px) {
+    main.split { flex-direction: column; }
+    main.split #graphPane { border-left: 0; border-top: 1px solid var(--border); }
+    #article { padding: 16px; }
+    #article .infobox, #article .thumb { float: none; width: auto; margin: 0 0 16px; max-width: 100%; }
+  }
+  @container (max-width: 620px) {
+    #article { padding: 16px 20px 48px; }
+    #article .infobox, #article .thumb, #article figure[typeof~="mw:File/Thumb"], #article .tright { float: none; width: auto; margin: 0 0 16px; max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Wiki Graph</h1>
+  <button id="backBtn" title="Back">← Back</button>
+  <button id="fwdBtn" title="Forward">Forward →</button>
+  <button id="newBtn">New random session</button>
+  <span class="seg">
+    <button data-view="article">Article</button>
+    <button data-view="split" class="active">Split</button>
+    <button data-view="graph">Graph</button>
+  </span>
+  <button id="exportBtn">Export JSON</button>
+  <span class="stats" id="stats"></span>
+</header>
+<div id="path"></div>
+<main id="main" class="split">
+  <section id="articlePane"><div id="article"><div class="status">Loading…</div></div></section>
+  <section id="graphPane">
+    <div id="graph"></div>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--start)"></span>Start</span>
+      <span><span class="dot" style="background:var(--current)"></span>Current</span>
+      <span><span class="dot" style="background:var(--accent)"></span>Visited</span>
+      <span>Click a node to jump · edge label = times traversed</span>
+    </div>
+  </section>
+</main>
+
+<script>
+const API = 'https://en.wikipedia.org/w/api.php';
+const STORE_KEY = 'wiki-graph-session';
+const SKIP_NS = /^(File|Image|Category|Help|Special|Talk|User|User talk|Wikipedia|Template|Template talk|Portal|Draft|Module|MediaWiki|Book|TimedText|WP|Wikipedia talk|Media):/i;
+
+// Session state
+let session = null;
+// session = { nodes: {title: {visits, order}}, edges: {"a\u0000b": count}, visits: [titles], history: [titles], pos: int }
+
+function newSession() { return { nodes: {}, edges: {}, visits: [], history: [], pos: -1, start: null }; }
+function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(session)); } catch (e) {} }
+function load() { try { return JSON.parse(localStorage.getItem(STORE_KEY)); } catch (e) { return null; } }
+
+const articleEl = document.getElementById('article');
+const articlePane = document.getElementById('articlePane');
+let loadToken = 0;
+
+async function fetchArticle(title) {
+  const url = `${API}?action=parse&page=${encodeURIComponent(title)}&prop=text|displaytitle&redirects=1&disableeditsection=1&format=json&formatversion=2&origin=*`;
+  const res = await fetch(url);
+  const data = await res.json();
+  if (data.error) throw new Error(data.error.info);
+  return data.parse;
+}
+
+async function randomTitle() {
+  const res = await fetch('https://en.wikipedia.org/api/rest_v1/page/random/summary');
+  return (await res.json()).title;
+}
+
+// mode: 'link' (record edge from current), 'jump' (graph/path click, no edge), 'history' (back/fwd), 'restore'
+async function go(title, mode, anchor) {
+  const token = ++loadToken;
+  articleEl.innerHTML = `<div class="status">Loading “${escapeHtml(title)}”…</div>`;
+  let page;
+  try { page = await fetchArticle(title); }
+  catch (e) { if (token === loadToken) articleEl.innerHTML = `<div class="status">Couldn't load “${escapeHtml(title)}”: ${escapeHtml(e.message)}</div>`; return; }
+  if (token !== loadToken) return;
+
+  const canonical = page.title;
+  const prev = currentTitle();
+
+  if (mode !== 'history' && mode !== 'restore') {
+    if (!session.start) session.start = canonical;
+    if (!session.nodes[canonical]) session.nodes[canonical] = { visits: 0, order: Object.keys(session.nodes).length };
+    session.nodes[canonical].visits++;
+    session.visits.push(canonical);
+    if (mode === 'link' && prev && prev !== canonical) {
+      const key = prev + '\u0000' + canonical;
+      session.edges[key] = (session.edges[key] || 0) + 1;
+    }
+    session.history = session.history.slice(0, session.pos + 1);
+    session.history.push(canonical);
+    session.pos = session.history.length - 1;
+  }
+  save();
+  render(page, anchor);
+  updateGraph();
+  updateChrome();
+}
+
+function render(page, anchor) {
+  articleEl.innerHTML = `<h1 class="title">${page.displaytitle}</h1>` + page.text;
+  articleEl.querySelectorAll('img').forEach(img => {
+    for (const attr of ['src', 'srcset']) {
+      const v = img.getAttribute(attr);
+      if (v) img.setAttribute(attr, v.replace(/(^|\s|,)\/\//g, '$1https://'));
+    }
+    img.loading = 'lazy';
+  });
+  if (anchor) {
+    const target = document.getElementById(anchor);
+    if (target) { target.scrollIntoView(); return; }
+  }
+  articlePane.scrollTop = 0;
+}
+
+function currentTitle() { return session.history[session.pos] || null; }
+
+// Link interception
+articleEl.addEventListener('click', e => {
+  const a = e.target.closest('a');
+  if (!a) return;
+  const href = a.getAttribute('href');
+  if (!href) return;
+  e.preventDefault();
+
+  if (href.startsWith('#')) {
+    const t = document.getElementById(decodeURIComponent(href.slice(1)));
+    if (t) t.scrollIntoView({ behavior: 'smooth' });
+    return;
+  }
+  const m = href.match(/^(?:https?:)?(?:\/\/en\.wikipedia\.org)?\/wiki\/([^?]+)$/);
+  if (m && !a.classList.contains('new')) {
+    let [path, frag] = m[1].split('#');
+    const title = decodeURIComponent(path).replace(/_/g, ' ');
+    if (SKIP_NS.test(title)) { window.open('https://en.wikipedia.org' + href, '_blank', 'noopener'); return; }
+    go(title, 'link', frag ? decodeURIComponent(frag) : null);
+    return;
+  }
+  if (a.classList.contains('new')) return;
+  const abs = href.startsWith('//') ? 'https:' + href : href.startsWith('/') ? 'https://en.wikipedia.org' + href : href;
+  window.open(abs, '_blank', 'noopener');
+});
+
+// Graph
+const nodesDS = new vis.DataSet();
+const edgesDS = new vis.DataSet();
+const network = new vis.Network(document.getElementById('graph'), { nodes: nodesDS, edges: edgesDS }, {
+  nodes: { shape: 'dot', font: { size: 13, face: 'system-ui', color: '#202122' }, borderWidth: 2 },
+  edges: { arrows: { to: { enabled: true, scaleFactor: 0.6 } }, color: { color: '#a2a9b1', highlight: '#3366cc' },
+           font: { size: 11, align: 'middle', color: '#6b6f76', strokeWidth: 3 }, smooth: { type: 'dynamic' } },
+  physics: { solver: 'forceAtlas2Based', forceAtlas2Based: { gravitationalConstant: -60, springLength: 120 }, stabilization: { iterations: 150 } },
+  interaction: { hover: true, tooltipDelay: 150 },
+});
+network.on('stabilizationIterationsDone', () => network.fit());
+new ResizeObserver(() => network.fit()).observe(document.getElementById('graph'));
+network.on('click', p => { if (p.nodes.length) { const t = p.nodes[0]; if (t !== currentTitle()) go(t, 'jump'); } });
+
+function updateGraph() {
+  const cur = currentTitle();
+  const css = getComputedStyle(document.documentElement);
+  const color = t => t === cur ? css.getPropertyValue('--current').trim() : t === session.start ? css.getPropertyValue('--start').trim() : css.getPropertyValue('--accent').trim();
+  const nodes = Object.entries(session.nodes).map(([t, n]) => ({
+    id: t, label: t.length > 28 ? t.slice(0, 26) + '…' : t, title: `${t}\nvisits: ${n.visits}`,
+    size: 10 + Math.min(n.visits, 10) * 2,
+    color: { background: color(t), border: t === cur ? '#8a4a10' : 'rgba(0,0,0,.15)', highlight: { background: color(t), border: '#202122' } },
+  }));
+  const edges = Object.entries(session.edges).map(([k, c]) => {
+    const [from, to] = k.split('\u0000');
+    return { id: k, from, to, label: c > 1 ? String(c) : undefined, width: Math.min(1 + c, 6) };
+  });
+  syncDS(nodesDS, nodes); syncDS(edgesDS, edges);
+}
+function syncDS(ds, items) {
+  const ids = new Set(items.map(i => i.id));
+  ds.remove(ds.getIds().filter(id => !ids.has(id)));
+  ds.update(items);
+}
+
+// Chrome
+function updateChrome() {
+  document.getElementById('backBtn').disabled = session.pos <= 0;
+  document.getElementById('fwdBtn').disabled = session.pos >= session.history.length - 1;
+  const n = Object.keys(session.nodes).length, e = Object.keys(session.edges).length;
+  document.getElementById('stats').textContent = `${n} pages · ${e} links · ${session.visits.length} steps`;
+  const path = document.getElementById('path');
+  const recent = session.visits.slice(-12);
+  path.innerHTML = (session.visits.length > 12 ? '… → ' : '') +
+    recent.map((t, i) => i === recent.length - 1 ? `<b>${escapeHtml(t)}</b>` : `<span data-t="${escapeHtml(t)}">${escapeHtml(t)}</span>`).join(' → ');
+  path.scrollLeft = path.scrollWidth;
+}
+document.getElementById('path').addEventListener('click', e => { const t = e.target.dataset.t; if (t) go(t, 'jump'); });
+document.getElementById('backBtn').onclick = () => { if (session.pos > 0) { session.pos--; go(currentTitle(), 'history'); } };
+document.getElementById('fwdBtn').onclick = () => { if (session.pos < session.history.length - 1) { session.pos++; go(currentTitle(), 'history'); } };
+document.getElementById('newBtn').onclick = startNew;
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.seg button').forEach(x => x.classList.toggle('active', x === b));
+  document.getElementById('main').className = b.dataset.view;
+  if (b.dataset.view !== 'article') setTimeout(() => { network.redraw(); network.fit(); }, 0);
+});
+document.getElementById('exportBtn').onclick = () => {
+  const out = {
+    start: session.start, path: session.visits,
+    nodes: Object.entries(session.nodes).map(([title, n]) => ({ title, visits: n.visits })),
+    edges: Object.entries(session.edges).map(([k, count]) => { const [from, to] = k.split('\u0000'); return { from, to, count }; }),
+  };
+  const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `wiki-graph-${Date.now()}.json` });
+  a.click(); URL.revokeObjectURL(a.href);
+};
+
+async function startNew() {
+  session = newSession(); save(); updateGraph(); updateChrome();
+  articleEl.innerHTML = '<div class="status">Picking a random article…</div>';
+  try { await go(await randomTitle(), 'jump'); }
+  catch (e) { articleEl.innerHTML = `<div class="status">Couldn't reach Wikipedia: ${escapeHtml(e.message)}</div>`; }
+}
+
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
+
+// Boot: resume saved session or start fresh
+const saved = load();
+if (saved && saved.history && saved.history.length) {
+  session = saved; updateGraph(); updateChrome(); go(currentTitle(), 'restore');
+} else {
+  startNew();
+}
+</script>
+</body>
+</html>
