@@ -25,6 +25,9 @@
   .seg button:last-child { border-radius: 0 6px 6px 0; }
   .seg button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
   .stats { margin-left: auto; color: var(--muted); font-size: 13px; }
+  .start { display: inline-flex; gap: 4px; }
+  .start input { font: inherit; font-size: 13px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; width: 220px; background: var(--panel); color: var(--text); }
+  .start input:focus { outline: none; border-color: var(--accent); }
 
   main { flex: 1; display: flex; min-height: 0; }
   #articlePane { flex: 1; overflow-y: auto; background: var(--panel); min-width: 0; container-type: inline-size; }
@@ -79,6 +82,11 @@
   <button id="backBtn" title="Back">← Back</button>
   <button id="fwdBtn" title="Forward">Forward →</button>
   <button id="newBtn">New random session</button>
+  <form id="startForm" class="start">
+    <input id="startInput" list="startSuggest" placeholder="Start from a page…" autocomplete="off" aria-label="Start a new session from this page">
+    <datalist id="startSuggest"></datalist>
+    <button type="submit">Start</button>
+  </form>
   <span class="seg">
     <button data-view="article">Article</button>
     <button data-view="split" class="active">Split</button>
@@ -279,6 +287,48 @@ async function startNew() {
   try { await go(await randomTitle(), 'jump'); }
   catch (e) { articleEl.innerHTML = `<div class="status">Couldn't reach Wikipedia: ${escapeHtml(e.message)}</div>`; }
 }
+
+// Start a new session from a chosen page (title or pasted Wikipedia URL)
+const startForm = document.getElementById('startForm');
+const startInput = document.getElementById('startInput');
+const startSuggest = document.getElementById('startSuggest');
+
+function titleFromInput(v) {
+  v = v.trim();
+  const m = v.match(/wikipedia\.org\/wiki\/([^?#]+)/);
+  return m ? decodeURIComponent(m[1]).replace(/_/g, ' ') : v;
+}
+
+startForm.onsubmit = async e => {
+  e.preventDefault();
+  const title = titleFromInput(startInput.value);
+  if (!title) return;
+  // Check the page exists before discarding the current session
+  try { await fetchArticle(title); }
+  catch (err) {
+    startInput.setCustomValidity(`Couldn't open “${title}”: ${err.message}`);
+    startInput.reportValidity();
+    return;
+  }
+  startInput.value = '';
+  session = newSession(); save(); updateGraph(); updateChrome();
+  go(title, 'jump');
+};
+
+let suggestTimer;
+startInput.addEventListener('input', () => {
+  startInput.setCustomValidity('');
+  clearTimeout(suggestTimer);
+  const q = startInput.value.trim();
+  if (q.length < 2 || q.includes('/')) return;
+  suggestTimer = setTimeout(async () => {
+    try {
+      const res = await fetch(`${API}?action=opensearch&search=${encodeURIComponent(q)}&limit=8&namespace=0&format=json&origin=*`);
+      const [, titles] = await res.json();
+      startSuggest.innerHTML = titles.map(t => `<option value="${escapeHtml(t)}">`).join('');
+    } catch (err) {}
+  }, 250);
+});
 
 function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
 
