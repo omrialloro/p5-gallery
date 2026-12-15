@@ -22,10 +22,16 @@
       height: 36px; line-height: 36px; text-align: center;
       font-size: 12px; color: #999;
     }
+    #wiki {
+      position: fixed; top: 0; right: 16px; height: 36px; line-height: 36px;
+      font-size: 12px; color: #999; text-decoration: none;
+    }
+    #wiki:hover { color: #333; }
   </style>
 </head>
 <body>
   <div id="title"></div>
+  <a id="wiki" href="class-2/apps/wiki-graph/" target="_blank" rel="noopener">Wiki Graph &#8599;</a>
   <iframe id="frame" title="sketch"></iframe>
   <button class="nav" id="prev" aria-label="Previous">&#8592;</button>
   <button class="nav" id="next" aria-label="Next">&#8594;</button>
